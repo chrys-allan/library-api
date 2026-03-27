@@ -4,4 +4,8 @@ app = FastAPI()
 
 @app.get("/")
 def read_root():
-    return {"message": "Hello FastAPI"}
+    return {"message": "Library API", "version": "1.0"}
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
