@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from schemas import BookCreate, BookResponse, UserCreate, UserResponse
 
 app = FastAPI()
 
@@ -19,5 +20,19 @@ def book_list():
         ]
 
 @app.post("/books", status_code=201)
-def book_create(title: str, author: str):
-    return {"title": title, "author": author}
+def book_create(book: BookCreate) -> BookResponse:
+    return BookResponse(
+        id = 1,
+        title = book.title,
+        author = book.author,
+        year = book.year,
+        isbn = book.isbn
+    )
+
+@app.post("/users", status_code = 201)
+def user_create(user: UserCreate) -> UserResponse:
+    return UserResponse(
+        id = 1,
+        name = user.name,
+        email = user.email,
+    )
