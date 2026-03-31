@@ -14,11 +14,31 @@ def health_check():
 @app.get("/books")
 def book_list(author: str = None) -> list[BookResponse]:
     list = [
-        {"id": 1, "title": "Little Prince", "author": "Antoine de Saint-Exupéry", "year": "2010", "isbn": "12983737"},
-        {"id": 2, "title": "Percy Jackson (The Lightning Thief)", "author": "Rick Riordan", "year": "2011", "isbn": "08120398123"},
-        {"id": 3, "title": "Harry Potter - Goblet of Fire", "author": "J.K. Rowling", "year": "1998", "isbn": "01983232"}
+        {
+            "id": 1,
+            "title": "Little Prince",
+            "author": "Antoine de Saint-Exupéry",
+            "year": "2010",
+            "isbn": "12983737"
+        },
+
+        {
+            "id": 2,
+            "title": "Percy Jackson (The Lightning Thief)",
+            "author": "Rick Riordan",
+            "year": "2011",
+            "isbn": "08120398123"
+        },
+
+        {
+            "id": 3,
+            "title": "Harry Potter - Goblet of Fire",
+            "author": "J.K. Rowling",
+            "year": "1998",
+            "isbn": "01983232"
+        }
     ]
-    
+
     if author is None:
         return list
 
