@@ -19,7 +19,7 @@ def book_list(author: str = None) -> list[BookResponse]:
             "title": "Little Prince",
             "author": "Antoine de Saint-Exupéry",
             "year": "2010",
-            "isbn": "12983737"
+            "isbn": "1293"
         },
 
         {
@@ -55,6 +55,28 @@ def book_id(id_book: int) -> BookResponse:
             return book
     raise HTTPException(status_code=404, detail="Book not found")
 
+@app.post("/books", status_code=201)
+def book_create(book: BookCreate) -> BookResponse:
+    new_book = BookResponse(
+        id = 1,
+        title = book.title,
+        author = book.author,
+        year = book.year,
+        isbn = book.isbn
+    )
+    for existing_book in book_list():
+        if existing_book["isbn"] == book.isbn:
+            raise HTTPException(status_code=400, detail="This book's ISBN already exists")
+    return new_book
+
+@app.post("/users", status_code=201)
+def user_create(user: UserCreate) -> UserResponse:
+    return UserResponse(
+        id = 1,
+        name = user.name,
+        email = user.email,
+    )
+
 @app.put("/books/{id_book}")
 def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
     for current_book in book_list():
@@ -66,6 +88,7 @@ def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
             return current_book
     raise HTTPException(status_code=404, detail="Book not found")
 
+
 @app.delete("/books/{id_book}")
 def delete_book(id_book: int) -> BookResponse:
     result = []
@@ -73,21 +96,3 @@ def delete_book(id_book: int) -> BookResponse:
         if id_book != book["id"]:
             result.append(book)
     return {"detail": "Book removed successfully"}
-
-@app.post("/books", status_code=201)
-def book_create(book: BookCreate) -> BookResponse:
-    return BookResponse(
-        id = 1,
-        title = book.title,
-        author = book.author,
-        year = book.year,
-        isbn = book.isbn
-    )
-
-@app.post("/users", status_code = 201)
-def user_create(user: UserCreate) -> UserResponse:
-    return UserResponse(
-        id = 1,
-        name = user.name,
-        email = user.email,
-    )
