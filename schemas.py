@@ -5,7 +5,7 @@ class BookCreate(BaseModel):
     title: str
     author: str
     year: int
-    isbn: int
+    isbn: str
     description: Optional[str] = None
 
 class BookResponse(BaseModel):
@@ -13,7 +13,7 @@ class BookResponse(BaseModel):
     title: str
     author: str
     year: int
-    isbn: int
+    isbn: str
 
 class UserCreate(BaseModel):
     name: str
