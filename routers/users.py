@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from schemas import UserCreate, UserResponse
+from schemas.users import UserCreate, UserResponse
 
 router = APIRouter()
 

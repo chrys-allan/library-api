@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException
-from schemas import BookCreate, BookResponse
+from schemas.books import BookCreate, BookResponse
 
 router = APIRouter()
 
 @router.get("/books")
 def book_list(author: str = None) -> list[BookResponse]:
-    list = [
+    books = [
         {
             "id": 1,
             "title": "Little Prince",
@@ -32,7 +32,7 @@ def book_list(author: str = None) -> list[BookResponse]:
     ]
 
     if author is None:
-        return list
+        return books
 
     result = []
     for book in list:
@@ -49,6 +49,10 @@ def book_id(id_book: int) -> BookResponse:
 
 @router.post("/books", status_code=201)
 def book_create(book: BookCreate) -> BookResponse:
+    for existing_book in book_list():
+        if existing_book["isbn"] == book.isbn:
+            raise HTTPException(status_code=400, detail="This book's ISBN already exists")
+
     new_book = BookResponse(
         id = 1,
         title = book.title,
@@ -56,9 +60,7 @@ def book_create(book: BookCreate) -> BookResponse:
         year = book.year,
         isbn = book.isbn
     )
-    for existing_book in book_list():
-        if existing_book["isbn"] == book.isbn:
-            raise HTTPException(status_code=400, detail="This book's ISBN already exists")
+
     return new_book
 
 @router.put("/books/{id_book}")
@@ -73,7 +75,7 @@ def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
     raise HTTPException(status_code=404, detail="Book not found")
 
 @router.delete("/books/{id_book}")
-def delete_book(id_book: int) -> BookResponse:
+def delete_book(id_book: int) -> None:
     result = []
     for book in book_list():
         if id_book != book["id"]:
