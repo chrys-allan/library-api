@@ -35,7 +35,7 @@ def book_list(author: str = None) -> list[BookResponse]:
         return books
 
     result = []
-    for book in list:
+    for book in books:
         if book["author"] == author:
             result.append(book)
     return result
