@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from schemas.users import UserCreate, UserResponse
 
-router = APIRouter()
+router = APIRouter(prefix="/users", tags=["users"])
 
 @router.post("/users", status_code=201)
 def user_create(user: UserCreate) -> UserResponse:
