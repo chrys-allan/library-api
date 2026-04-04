@@ -3,7 +3,11 @@ from schemas.books import BookCreate, BookResponse
 
 router = APIRouter(prefix="/books", tags=["books"])
 
-@router.get("")
+@router.get(
+    "",
+    summary="List all books",
+    description="Returns all books. Can be filtered by author using query parameter."
+)
 def book_list(author: str = None) -> list[BookResponse]:
     books = [
         {
@@ -40,14 +44,23 @@ def book_list(author: str = None) -> list[BookResponse]:
             result.append(book)
     return result
 
-@router.get("/{id_book}")
+@router.get(
+    "/{id_book}",
+    summary="Search book by ID",
+    description="List books by filtering from their IDs."
+)
 def book_id(id_book: int) -> BookResponse:
     for book in book_list():
         if book["id"] == id_book:
             return book
     raise HTTPException(status_code=404, detail="Book not found")
 
-@router.post("", status_code=201)
+@router.post(
+    "",
+    status_code=201,
+    summary="Create one book",
+    description="Creates a new book. Returns 400 if ISBN already exists."
+)
 def book_create(book: BookCreate) -> BookResponse:
     for existing_book in book_list():
         if existing_book["isbn"] == book.isbn:
@@ -63,7 +76,11 @@ def book_create(book: BookCreate) -> BookResponse:
 
     return new_book
 
-@router.put("/{id_book}")
+@router.put(
+    "/{id_book}",
+    summary="Update book's values",
+    description="Search books by ID and update its values. Returns 404 if book not found."
+)
 def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
     for current_book in book_list():
         if current_book["id"] == id_book:
@@ -74,7 +91,12 @@ def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
             return current_book
     raise HTTPException(status_code=404, detail="Book not found")
 
-@router.delete("/{id_book}")
+@router.delete(
+    "/{id_book}",
+    summary="Delete one book",
+    description="Search books by ID and delete it from the book list." \
+    "Returns 404 if book not found."
+)
 def delete_book(id_book: int) -> None:
     book_list_copy = book_list()
     result = book_list_copy.copy()
