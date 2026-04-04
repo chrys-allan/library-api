@@ -76,8 +76,11 @@ def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
 
 @router.delete("/{id_book}")
 def delete_book(id_book: int) -> None:
-    result = []
+    book_list_copy = book_list()
+    result = book_list_copy.copy()
     for book in book_list():
-        if id_book != book["id"]:
-            result.append(book)
+        if id_book == book["id"]:
+            result.remove(book)
+    if len(result) == len(book_list_copy):
+        raise HTTPException(status_code=404, detail="Book not found")
     return {"detail": "Book removed successfully"}
