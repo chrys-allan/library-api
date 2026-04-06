@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from routers import users, books
+from database import Base, engine
 
 app = FastAPI()
 
@@ -13,3 +14,5 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+Base.metadata.create_all(bind=engine)
