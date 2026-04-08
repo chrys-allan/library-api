@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from database import get_db
+from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, Depends
 from schemas.books import BookCreate, BookResponse
 
 router = APIRouter(prefix="/books", tags=["books"])
@@ -8,7 +10,10 @@ router = APIRouter(prefix="/books", tags=["books"])
     summary="List all books",
     description="Returns all books. Can be filtered by author using query parameter."
 )
-def book_list(author: str = None) -> list[BookResponse]:
+def book_list(author: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
+    
+    db
+    
     books = [
         {
             "id": 1,
