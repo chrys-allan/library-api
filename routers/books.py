@@ -2,6 +2,7 @@ from database import get_db
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, HTTPException, Depends
 from schemas.books import BookCreate, BookResponse
+from models.books import Book
 
 router = APIRouter(prefix="/books", tags=["books"])
 
@@ -11,9 +12,9 @@ router = APIRouter(prefix="/books", tags=["books"])
     description="Returns all books. Can be filtered by author using query parameter."
 )
 def book_list(author: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
-    
+
     db
-    
+
     books = [
         {
             "id": 1,
@@ -66,18 +67,21 @@ def book_id(id_book: int) -> BookResponse:
     summary="Create one book",
     description="Creates a new book. Returns 400 if ISBN already exists."
 )
-def book_create(book: BookCreate) -> BookResponse:
+def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse:
     for existing_book in book_list():
         if existing_book["isbn"] == book.isbn:
             raise HTTPException(status_code=400, detail="This book's ISBN already exists")
 
-    new_book = BookResponse(
-        id = 1,
+    new_book = Book(
         title = book.title,
         author = book.author,
         year = book.year,
         isbn = book.isbn
     )
+
+    db.add(new_book)
+    db.commit()
+    db.refresh(new_book)
 
     return new_book
 
