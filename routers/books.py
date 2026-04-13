@@ -1,4 +1,5 @@
 from database import get_db
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, HTTPException, Depends
 from schemas.books import BookCreate, BookResponse
@@ -13,52 +14,21 @@ router = APIRouter(prefix="/books", tags=["books"])
 )
 def book_list(author: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
 
-    db
-
-    books = [
-        {
-            "id": 1,
-            "title": "Little Prince",
-            "author": "Antoine de Saint-Exupéry",
-            "year": "2010",
-            "isbn": "1293"
-        },
-
-        {
-            "id": 2,
-            "title": "Percy Jackson (The Lightning Thief)",
-            "author": "Rick Riordan",
-            "year": "2011",
-            "isbn": "08120398123"
-        },
-
-        {
-            "id": 3,
-            "title": "Harry Potter - Goblet of Fire",
-            "author": "J.K. Rowling",
-            "year": "1998",
-            "isbn": "01983232"
-        }
-    ]
-
     if author is None:
-        return books
+        return db.query(Book).all()
 
-    result = []
-    for book in books:
-        if book["author"] == author:
-            result.append(book)
-    return result
+    return db.query(Book).filter(Book.author == author).all()
 
 @router.get(
     "/{id_book}",
     summary="Search book by ID",
     description="List books by filtering from their IDs."
 )
-def book_id(id_book: int) -> BookResponse:
-    for book in book_list():
-        if book["id"] == id_book:
-            return book
+def book_id(id_book: int, db: Session = Depends(get_db)) -> BookResponse:
+    filter_book_id = db.scalars(select(Book).where(Book.id == id_book)).first()
+
+    if filter_book_id:
+        return filter_book_id
     raise HTTPException(status_code=404, detail="Book not found")
 
 @router.post(
@@ -68,9 +38,9 @@ def book_id(id_book: int) -> BookResponse:
     description="Creates a new book. Returns 400 if ISBN already exists."
 )
 def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse:
-    for existing_book in book_list():
-        if existing_book["isbn"] == book.isbn:
-            raise HTTPException(status_code=400, detail="This book's ISBN already exists")
+    existing_book = db.scalars(select(Book).where(Book.isbn == book.isbn)).first()
+    if existing_book:
+        raise HTTPException(status_code=400, detail="This book's ISBN already exists")
 
     new_book = Book(
         title = book.title,
