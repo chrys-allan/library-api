@@ -1,4 +1,5 @@
 from database import get_db
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, HTTPException, Depends
 from schemas.books import BookCreate, BookResponse
@@ -13,52 +14,21 @@ router = APIRouter(prefix="/books", tags=["books"])
 )
 def book_list(author: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
 
-    db
-
-    books = [
-        {
-            "id": 1,
-            "title": "Little Prince",
-            "author": "Antoine de Saint-Exupéry",
-            "year": "2010",
-            "isbn": "1293"
-        },
-
-        {
-            "id": 2,
-            "title": "Percy Jackson (The Lightning Thief)",
-            "author": "Rick Riordan",
-            "year": "2011",
-            "isbn": "08120398123"
-        },
-
-        {
-            "id": 3,
-            "title": "Harry Potter - Goblet of Fire",
-            "author": "J.K. Rowling",
-            "year": "1998",
-            "isbn": "01983232"
-        }
-    ]
-
     if author is None:
-        return books
+        return db.query(Book).all()
 
-    result = []
-    for book in books:
-        if book["author"] == author:
-            result.append(book)
-    return result
+    return db.query(Book).filter(Book.author == author).all()
 
 @router.get(
     "/{id_book}",
     summary="Search book by ID",
     description="List books by filtering from their IDs."
 )
-def book_id(id_book: int) -> BookResponse:
-    for book in book_list():
-        if book["id"] == id_book:
-            return book
+def book_id(id_book: int, db: Session = Depends(get_db)) -> BookResponse:
+    filter_book_id = db.scalars(select(Book).where(Book.id == id_book)).first()
+
+    if filter_book_id:
+        return filter_book_id
     raise HTTPException(status_code=404, detail="Book not found")
 
 @router.post(
@@ -68,9 +38,9 @@ def book_id(id_book: int) -> BookResponse:
     description="Creates a new book. Returns 400 if ISBN already exists."
 )
 def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse:
-    for existing_book in book_list():
-        if existing_book["isbn"] == book.isbn:
-            raise HTTPException(status_code=400, detail="This book's ISBN already exists")
+    existing_book = db.scalars(select(Book).where(Book.isbn == book.isbn)).first()
+    if existing_book:
+        raise HTTPException(status_code=400, detail="This book's ISBN already exists")
 
     new_book = Book(
         title = book.title,
@@ -90,28 +60,34 @@ def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse
     summary="Update book's values",
     description="Search books by ID and update its values. Returns 404 if book not found."
 )
-def update_book_id(book: BookCreate, id_book: int) -> BookResponse:
-    for current_book in book_list():
-        if current_book["id"] == id_book:
-            current_book["title"] = book.title
-            current_book["author"] = book.author
-            current_book["year"] = book.year
-            current_book["isbn"] = book.isbn
-            return current_book
-    raise HTTPException(status_code=404, detail="Book not found")
+def update_book_id(data: BookCreate, id_book: int, db: Session = Depends(get_db)) -> BookResponse:
+    book = db.query(Book).where(Book.id == id_book).first()
+
+    if book is None:
+        raise HTTPException(status_code=404, detail="Book ID not found")
+
+    book.author = data.author
+    book.title = data.title
+    book.year = data.year
+    book.isbn = data.isbn
+
+    db.commit()
+    db.refresh(book)
+
+    return book
 
 @router.delete(
     "/{id_book}",
     summary="Delete one book",
     description="Search books by ID and delete it from the book list." \
-    "Returns 404 if book not found."
+    "Returns 404 if book not found.",
+    status_code=204
 )
-def delete_book(id_book: int) -> None:
-    book_list_copy = book_list()
-    result = book_list_copy.copy()
-    for book in book_list():
-        if id_book == book["id"]:
-            result.remove(book)
-    if len(result) == len(book_list_copy):
-        raise HTTPException(status_code=404, detail="Book not found")
-    return {"detail": "Book removed successfully"}
+def delete_book(id_book: int, db: Session = Depends(get_db)) -> None:
+    book = db.query(Book).where(Book.id == id_book).first()
+
+    if book is None:
+        raise HTTPException(status_code=404, detail="Book ID for delete not found.")
+
+    db.delete(book)
+    db.commit()
