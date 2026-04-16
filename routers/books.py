@@ -12,12 +12,19 @@ router = APIRouter(prefix="/books", tags=["books"])
     summary="List all books",
     description="Returns all books. Can be filtered by author using query parameter."
 )
-def book_list(author: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
+def book_list(author: str = None, year: int = None, title: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
+    query = db.query(Book)
 
-    if author is None:
-        return db.query(Book).all()
+    if author is not None:
+        query = query.filter(Book.author == author)
 
-    return db.query(Book).filter(Book.author == author).all()
+    if year is not None:
+        query = query.filter(Book.year == year)
+
+    if title is not None:
+        query = query.filter(Book.title.like(f"%{title}%"))
+
+    return query.all()
 
 @router.get(
     "/{id_book}",
