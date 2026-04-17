@@ -1,29 +1,118 @@
-# Library API
+# 📚 Library API
+
+A RESTful API for managing books and users, built with FastAPI and SQLAlchemy.
+
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-red)
 
 ## 📖 About
-API that creates and manages Books and creates Users.
+
+Library API is a CRUD application that allows you to create, read, update and delete books and users.
+It uses SQLite as the database with SQLAlchemy ORM for data persistence, and Alembic for database migrations.
+
+### Features
+- Full CRUD operations for books
+- Filter books by author, year, or title (partial match)
+- ISBN duplicate validation
+- User creation
+- Auto-generated API documentation (Swagger UI)
 
 ## 🚀 How to run
-1. Create a virtual environment
-2. Install dependencies: `pip install -r requirements.txt`
-3. Run: `uvicorn main:app --reload`
-4. Access: `http://127.0.0.1:8000/docs`
+
+### Prerequisites
+- Python 3.10+
+- pip
+
+### Setup
+
+```bash
+# Clone the repository
+git clone https://github.com/SEU_USER/library-api.git
+cd library-api
+
+# Create and activate virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+.venv\Scripts\activate     # Windows
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the server
+uvicorn main:app --reload
+```
+
+### Access
+- Swagger UI: http://127.0.0.1:8000/docs
+- ReDoc: http://127.0.0.1:8000/redoc
 
 ## 📌 Available routes
 
 ### Books
+
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | /books | List all books |
-| GET | /books/{id} | Get book by ID |
-| POST | /books | Create a book |
+| GET | /books | List all books (filterable by `?author=`, `?year=`, `?title=`) |
+| GET | /books/{id} | Get a book by ID |
+| POST | /books | Create a book (validates duplicate ISBN) |
 | PUT | /books/{id} | Update a book |
 | DELETE | /books/{id} | Delete a book |
 
 ### Users
+
 | Method | Route | Description |
 |--------|-------|-------------|
 | POST | /users | Create a user |
 
+## 🗂️ Project structure
+library-api/
+├── main.py              # FastAPI app entry point
+├── database.py          # Database connection and session
+├── models/
+│   ├── books.py         # SQLAlchemy Book model
+│   └── users.py         # SQLAlchemy User model
+├── schemas/
+│   ├── books.py         # Pydantic schemas for books
+│   └── users.py         # Pydantic schemas for users
+├── routers/
+│   ├── books.py         # Book routes
+│   └── users.py         # User routes
+├── migrations/          # Alembic migrations
+├── requirements.txt
+└── .gitignore
+
+## 🗄️ Database
+
+This project uses **SQLite** for local development with **SQLAlchemy 2.0** as the ORM.
+
+The database file (`library-api.db`) is generated automatically when you run the application.
+It is not committed to the repository (listed in `.gitignore`).
+
+### Migrations
+
+Database migrations are managed with **Alembic**:
+
+```bash
+# Initialize (already done)
+alembic init migrations
+
+# Create a new migration after model changes
+alembic revision --autogenerate -m "description"
+
+# Apply migrations
+alembic upgrade head
+```
+
 ## 🛠️ Technologies
-FastAPI (APIRouter and HTTPException), Pydantic (Base Model), Typing(Optional), Python, Uvicorn
+
+- **FastAPI** — Web framework
+- **SQLAlchemy 2.0** — ORM
+- **Pydantic** — Data validation
+- **Alembic** — Database migrations
+- **SQLite** — Database
+- **Uvicorn** — ASGI server
+
+## 📝 License
+
+This project is for learning purposes.
