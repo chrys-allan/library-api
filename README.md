@@ -68,7 +68,8 @@ uvicorn main:app --reload
 ## 🗂️ Project structure
 library-api/
 ├── main.py              # FastAPI app entry point
-├── database.py          # Database connection and session
+├── database.py          # Database engine and session factory
+├── dependencies.py      # FastAPI dependencies (get_db, DbDep)
 ├── models/
 │   ├── books.py         # SQLAlchemy Book model
 │   └── users.py         # SQLAlchemy User model
@@ -94,7 +95,7 @@ It is not committed to the repository (listed in `.gitignore`).
 Database migrations are managed with **Alembic**:
 
 ```bash
-# Initialize (already done)
+# Initialize (already done)`
 alembic init migrations
 
 # Create a new migration after model changes

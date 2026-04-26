@@ -1,16 +1,28 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-engine = create_engine("sqlite:///./library-api.db")
+# `connect_args={"check_same_thread": False}` is SQLite-specific.
+# By default, SQLite refuses connections from threads other than the one
+# that opened the database. Since FastAPI handles requests across threads,
+# we disable this check. NOT needed for PostgreSQL, MySQL, etc.
+engine = create_engine(
+    "sqlite:///./library-api.db",
+    connect_args={"check_same_thread": False},
+)
+
+# `SessionLocal` is a session factory: each call to `SessionLocal()` produces
+# a new Session bound to our engine.
+# - `autocommit=False`: we control when changes are persisted via explicit
+#   `db.commit()`. Prevents accidental writes to the database.
+# - `autoflush=False`: disables automatic flushes before queries. Reduces
+#   "magic" behavior and makes debugging easier.
+# - `bind=engine`: ties this factory to our database engine.
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine,
+)
+
+
 class Base(DeclarativeBase):
     pass
-
-def get_db():
-    """Provides a database session for each request.
-    
-    Uses 'with' to guarantee the session is closed after the request,
-    even if an error occurs. The 'yield' pauses the function and delivers 
-    the session to the route — when the route finishes, execution resumes 
-    and 'with' closes the session automatically."""
-    with Session(engine) as session:
-        yield session

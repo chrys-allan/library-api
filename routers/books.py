@@ -1,7 +1,7 @@
-from database import get_db
 from sqlalchemy import select
-from sqlalchemy.orm import Session
-from fastapi import APIRouter, HTTPException, Depends
+from dependencies import DbDep
+from fastapi import APIRouter, HTTPException
+
 from schemas.books import BookCreate, BookResponse
 from models.books import Book
 
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/books", tags=["books"])
     summary="List all books",
     description="Returns all books. Can be filtered by author using query parameter."
 )
-def book_list(author: str = None, year: int = None, title: str = None, db: Session = Depends(get_db))  -> list[BookResponse]:
+def book_list(db: DbDep, author: str | None = None, year: int | None = None, title: str | None = None) -> list[BookResponse]:
     query = db.query(Book)
 
     if author is not None:
@@ -31,7 +31,7 @@ def book_list(author: str = None, year: int = None, title: str = None, db: Sessi
     summary="Search book by ID",
     description="List books by filtering from their IDs."
 )
-def book_id(id_book: int, db: Session = Depends(get_db)) -> BookResponse:
+def book_id(id_book: int, db: DbDep) -> BookResponse:
     filter_book_id = db.scalars(select(Book).where(Book.id == id_book)).first()
 
     if filter_book_id:
@@ -44,7 +44,7 @@ def book_id(id_book: int, db: Session = Depends(get_db)) -> BookResponse:
     summary="Create one book",
     description="Creates a new book. Returns 400 if ISBN already exists."
 )
-def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse:
+def book_create(db: DbDep, book: BookCreate) -> BookResponse:
     existing_book = db.scalars(select(Book).where(Book.isbn == book.isbn)).first()
     if existing_book:
         raise HTTPException(status_code=400, detail="This book's ISBN already exists")
@@ -67,7 +67,7 @@ def book_create(book: BookCreate, db: Session = Depends(get_db)) -> BookResponse
     summary="Update book's values",
     description="Search books by ID and update its values. Returns 404 if book not found."
 )
-def update_book_id(data: BookCreate, id_book: int, db: Session = Depends(get_db)) -> BookResponse:
+def update_book_id(id_book: int, db: DbDep, data: BookCreate) -> BookResponse:
     book = db.query(Book).where(Book.id == id_book).first()
 
     if book is None:
@@ -90,7 +90,7 @@ def update_book_id(data: BookCreate, id_book: int, db: Session = Depends(get_db)
     "Returns 404 if book not found.",
     status_code=204
 )
-def delete_book(id_book: int, db: Session = Depends(get_db)) -> None:
+def delete_book(id_book: int, db: DbDep) -> None:
     book = db.query(Book).where(Book.id == id_book).first()
 
     if book is None:
