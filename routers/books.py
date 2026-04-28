@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
-from dependencies import DbDep
+from dependencies import DbDep, BookDep
 from schemas.books import BookCreate, BookResponse
 from models.books import Book
 
@@ -9,10 +9,11 @@ router = APIRouter(prefix="/books", tags=["books"])
 
 @router.get(
     "",
+    response_model=list[BookResponse],
     summary="List all books",
-    description="Returns all books. Can be filtered by author using query parameter."
+    description="Returns all books. Can be filtered by author using query parameter.",
 )
-def book_list(db: DbDep, author: str | None = None, year: int | None = None, title: str | None = None) -> list[BookResponse]:
+def book_list(db: DbDep, author: str | None = None, year: int | None = None, title: str | None = None):
     stmt = select(Book)
 
     if author is not None:
@@ -28,32 +29,29 @@ def book_list(db: DbDep, author: str | None = None, year: int | None = None, tit
 
 @router.get(
     "/{id_book}",
+    response_model=BookResponse,
     summary="Search book by ID",
-    description="List books by filtering from their IDs."
+    description="List books by filtering from their IDs.",
 )
-def get_book(id_book: int, db: DbDep) -> BookResponse:
-    filter_book_id = db.execute(select(Book).where(Book.id == id_book)).scalar_one_or_none()
-
-    if filter_book_id is None:
-        raise HTTPException(status_code=404, detail="Book not found")
-
-    return filter_book_id
+def get_book(book: BookDep):
+    return book
 
 @router.post(
     "",
-    status_code=201,
+    response_model=BookResponse,
     summary="Create one book",
-    description="Creates a new book. Returns 400 if ISBN already exists."
+    description="Creates a new book. Returns 400 if ISBN already exists.",
+    status_code=201
 )
-def book_create(book: BookCreate, db: DbDep) -> BookResponse:
+def create_book(data: BookCreate, db: DbDep):
     existing_book = db.execute(
-        select(Book).where(Book.isbn == book.isbn)
+        select(Book).where(Book.isbn == data.isbn)
         ).scalar_one_or_none()
 
     if existing_book:
         raise HTTPException(status_code=400, detail="ISBN already exists")
 
-    new_book = Book(**book.model_dump())
+    new_book = Book(**data.model_dump())
 
     db.add(new_book)
     db.commit()
@@ -63,15 +61,11 @@ def book_create(book: BookCreate, db: DbDep) -> BookResponse:
 
 @router.put(
     "/{id_book}",
+    response_model=BookResponse,
     summary="Update book's values",
     description="Search books by ID and update its values. Returns 404 if book not found."
 )
-def update_book(id_book: int, data: BookCreate, db: DbDep) -> BookResponse:
-    book = db.execute(select(Book).where(Book.id == id_book)).scalar_one_or_none()
-
-    if book is None:
-        raise HTTPException(status_code=404, detail="Book ID not found")
-
+def update_book(book: BookDep, data: BookCreate, db: DbDep):
     book.author = data.author
     book.title = data.title
     book.year = data.year
@@ -89,11 +83,6 @@ def update_book(id_book: int, data: BookCreate, db: DbDep) -> BookResponse:
     "Returns 404 if book not found.",
     status_code=204
 )
-def delete_book(id_book: int, db: DbDep) -> None:
-    book = db.execute(select(Book).where(Book.id == id_book)).scalar_one_or_none()
-
-    if book is None:
-        raise HTTPException(status_code=404, detail="Book not found.")
-
+def delete_book(book: BookDep, db: DbDep) -> None:
     db.delete(book)
     db.commit()
