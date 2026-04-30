@@ -1,8 +1,6 @@
-from typing import Optional
 from database import Base
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
-
 
 class Book(Base):
     __tablename__ = "books"
@@ -11,4 +9,3 @@ class Book(Base):
     author: Mapped[str]
     year: Mapped[int]
     isbn: Mapped[str] = mapped_column(String(10), unique=True)
-    description: Mapped[Optional[str]] = mapped_column()
