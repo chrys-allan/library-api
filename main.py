@@ -1,11 +1,19 @@
 import time
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 
 from routers import users, books
 from database import Base, engine
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+    engine.dispose()
+
+app = FastAPI(lifespan=lifespan)
 
 origins = ["*"]
 
@@ -37,6 +45,3 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
-
-# TODO: replace with lifespan in next commit
-Base.metadata.create_all(bind=engine)
