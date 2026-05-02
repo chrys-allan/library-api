@@ -1,10 +1,11 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-# `connect_args={"check_same_thread": False}` is SQLite-specific.
-# By default, SQLite refuses connections from threads other than the one
-# that opened the database. Since FastAPI handles requests across threads,
-# we disable this check. NOT needed for PostgreSQL, MySQL, etc.
+# connect_args={"check_same_thread": False}
+# SQLite-specific. By default, SQLite refuses connections from threads
+# other than the one that opened the database. Since FastAPI handles
+# requests across threads, we disable this check.
+# NOT needed for PostgreSQL, MySQL, or other production databases.
 engine = create_engine(
     "sqlite:///./library-api.db",
     connect_args={"check_same_thread": False},
@@ -22,7 +23,6 @@ SessionLocal = sessionmaker(
     autoflush=False,
     bind=engine
 )
-
 
 class Base(DeclarativeBase):
     pass
