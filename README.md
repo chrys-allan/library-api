@@ -18,6 +18,25 @@ It uses SQLite as the database with SQLAlchemy ORM for data persistence, and Ale
 - User creation
 - Auto-generated API documentation (Swagger UI)
 
+## ⚙️ Environment variables
+
+Configuration is loaded from a `.env` file at the project root using
+`pydantic-settings`. Copy the example file and adjust values as needed:
+
+\`\`\`bash
+cp .env.example .env
+\`\`\`
+
+Required variables:
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:///./library-api.db` |
+
+⚠️ **Never commit your `.env` file.** It is listed in `.gitignore` because
+it may contain secrets. Use `.env.example` to document required keys
+without exposing actual values.
+
 ## 🚀 How to run
 
 ### Prerequisites
@@ -59,7 +78,7 @@ uvicorn main:app --reload
 | PUT | /books/{id} | Update a book |
 | DELETE | /books/{id} | Delete a book |
 
-### Users
+### User
 
 | Method | Route | Description |
 |--------|-------|-------------|
@@ -68,8 +87,9 @@ uvicorn main:app --reload
 ## 🗂️ Project structure
 library-api/
 ├── main.py              # FastAPI app entry point
+├── config.py            # Application settings (pydantic-settings)
 ├── database.py          # Database engine and session factory
-├── dependencies.py      # FastAPI dependencies (get_db, DbDep)
+├── dependencies.py      # FastAPI dependencies (get_db, DbDep, BookDep)
 ├── models/
 │   ├── books.py         # SQLAlchemy Book model
 │   └── users.py         # SQLAlchemy User model
@@ -79,6 +99,9 @@ library-api/
 ├── routers/
 │   ├── books.py         # Book routes
 │   └── users.py         # User routes
+├── services/
+│   ├── book_service.py  # Book business logic
+│   └── user_service.py  # User business logic
 ├── migrations/          # Alembic migrations
 ├── requirements.txt
 └── .gitignore
