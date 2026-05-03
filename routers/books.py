@@ -1,9 +1,8 @@
-from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter
 
 from dependencies import DbDep, BookDep
 from schemas.books import BookCreate, BookResponse
-from models.books import Book
+from services import book_service
 
 router = APIRouter(prefix="/books", tags=["books"])
 
@@ -13,19 +12,8 @@ router = APIRouter(prefix="/books", tags=["books"])
     summary="List all books",
     description="Returns all books. Can be filtered by author using query parameter.",
 )
-def book_list(db: DbDep, author: str | None = None, year: int | None = None, title: str | None = None):
-    stmt = select(Book)
-
-    if author is not None:
-        stmt = stmt.where(Book.author == author)
-
-    if year is not None:
-        stmt = stmt.where(Book.year == year)
-
-    if title is not None:
-        stmt = stmt.where(Book.title.like(f"%{title}%"))
-
-    return db.execute(stmt).scalars().all()
+def list_book_route(db: DbDep, author: str | None = None, year: int | None = None, title: str | None = None):
+    return book_service.list_all(db, author, year, title)
 
 @router.get(
     "/{id_book}",
@@ -44,20 +32,7 @@ def get_book(book: BookDep):
     status_code=201
 )
 def create_book(data: BookCreate, db: DbDep):
-    existing_book = db.execute(
-        select(Book).where(Book.isbn == data.isbn)
-        ).scalar_one_or_none()
-
-    if existing_book:
-        raise HTTPException(status_code=400, detail="ISBN already exists")
-
-    new_book = Book(**data.model_dump())
-
-    db.add(new_book)
-    db.commit()
-    db.refresh(new_book)
-
-    return new_book
+    return book_service.create_book(db, data)
 
 @router.put(
     "/{id_book}",
@@ -66,15 +41,7 @@ def create_book(data: BookCreate, db: DbDep):
     description="Search books by ID and update its values. Returns 404 if book not found."
 )
 def update_book(book: BookDep, data: BookCreate, db: DbDep):
-    book.author = data.author
-    book.title = data.title
-    book.year = data.year
-    book.isbn = data.isbn
-
-    db.commit()
-    db.refresh(book)
-
-    return book
+    return book_service.update_book(db, book, data)
 
 @router.delete(
     "/{id_book}",
@@ -84,5 +51,4 @@ def update_book(book: BookDep, data: BookCreate, db: DbDep):
     status_code=204
 )
 def delete_book(book: BookDep, db: DbDep) -> None:
-    db.delete(book)
-    db.commit()
+    return book_service.delete_book(db, book)
