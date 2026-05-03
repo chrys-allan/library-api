@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from config import settings
 
 # connect_args={"check_same_thread": False}
 # SQLite-specific. By default, SQLite refuses connections from threads
@@ -7,7 +8,7 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 # requests across threads, we disable this check.
 # NOT needed for PostgreSQL, MySQL, or other production databases.
 engine = create_engine(
-    "sqlite:///./library-api.db",
+    settings.database_url,
     connect_args={"check_same_thread": False},
 )
 
