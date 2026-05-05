@@ -37,6 +37,20 @@ Required variables:
 it may contain secrets. Use `.env.example` to document required keys
 without exposing actual values.
 
+## 🧪 Testing
+
+Run tests using pytest:
+
+\`\`\`bash
+pytest -v
+\`\`\`
+
+Run with coverage report:
+
+\`\`\`bash
+pytest --cov=. -v
+\`\`\`
+
 ## 🚀 How to run
 
 ### Prerequisites
