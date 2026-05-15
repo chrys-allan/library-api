@@ -1,12 +1,15 @@
 import pytest
 
 from sqlalchemy import create_engine
+from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
+
 from fastapi.testclient import TestClient
 
 from database import Base
 from models.books import Book # noqa: F401
 from models.users import User # noqa: F401
+
 from main import app
 from dependencies import get_db
 
@@ -17,6 +20,9 @@ def db_session():
     engine = create_engine(
     "sqlite:///:memory:",
     connect_args={"check_same_thread": False},
+    # StaticPool forces SQLite in-memory to reuse the same connection,
+    # so tables created with create_all are visible in test queries
+    poolclass=StaticPool,
     )
 
     # 2. create tables in this engine
