@@ -1,6 +1,7 @@
 def book_pages_generator(books, page_size=10):
     for i in range(0, len(books), page_size):
-        yield books[i:i + page_size]
+        yield books[i : i + page_size]
+
 
 books = [f"Book {i}" for i in range(1, 26)]
 

@@ -2,7 +2,9 @@ def log_call(func):
     def wrapper(*args, **kwargs):
         print(f"Called: {func.__name__}")
         return func(*args, **kwargs)
+
     return wrapper
+
 
 class Book:
     def __init__(self, title: str, author: str, year: int, isbn: str):
@@ -13,6 +15,7 @@ class Book:
 
     def __repr__(self):
         return f"Book(title = '{self._title}', year = {self._year})"
+
     @property
     def title(self):
         return self._title
@@ -51,6 +54,7 @@ class Book:
         book_description = f"{self._title} was made on {self.year} by {self.author}"
         return book_description
 
+
 class Library:
     def __init__(self):
         self._books = []
@@ -70,6 +74,7 @@ class Library:
     def list_all(self) -> list:
         return self._books
 
+
 lib = Library()
 book1 = Book("Percy Jackson", "Rick Riordan", 2011, "123")
 book2 = Book("Dom Quixote", "Cervantes", 1605, "456")
@@ -85,6 +90,8 @@ print(book2.short_description())
 
 print(book1.title_upper)  # PERCY JACKSON
 
-book3 = Book.from_dict({"title": "1984", "author": "Orwell", "year": 1949, "isbn": "789"})
-print(book3)              # Book(title = '1984', year = 1949)
-print(book3.is_classic()) # True
+book3 = Book.from_dict(
+    {"title": "1984", "author": "Orwell", "year": 1949, "isbn": "789"}
+)
+print(book3)  # Book(title = '1984', year = 1949)
+print(book3.is_classic())  # True

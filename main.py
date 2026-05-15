@@ -7,11 +7,13 @@ from contextlib import asynccontextmanager
 from routers import users, books
 from database import Base, engine
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     yield
     engine.dispose()
+
 
 app = FastAPI(lifespan=lifespan)
 
@@ -26,6 +28,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     start_time = time.perf_counter()
@@ -34,13 +37,16 @@ async def add_process_time_header(request: Request, call_next):
     response.headers["X-Process-Time"] = str(process_time)
     return response
 
+
 # Routers
 app.include_router(users.router)
 app.include_router(books.router)
 
+
 @app.get("/")
 def read_root():
     return {"message": "Library API", "version": "1.0"}
+
 
 @app.get("/health")
 def health_check():

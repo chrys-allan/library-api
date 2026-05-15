@@ -1,6 +1,7 @@
 from datetime import date
 from pydantic import BaseModel, ConfigDict, field_validator
 
+
 class BookCreate(BaseModel):
     title: str
     author: str
@@ -30,6 +31,7 @@ class BookCreate(BaseModel):
         if not 10 <= len(value) <= 13:
             raise ValueError("ISBN must be between 10 and 13 characters")
         return value
+
 
 class BookResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

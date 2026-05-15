@@ -5,8 +5,14 @@ from sqlalchemy.orm import Session
 from models.books import Book
 from schemas.books import BookCreate
 
+
 # List books with filters
-def list_all(db: Session, author: str | None = None, year: int | None = None, title: str | None = None) -> list[Book]:
+def list_all(
+    db: Session,
+    author: str | None = None,
+    year: int | None = None,
+    title: str | None = None,
+) -> list[Book]:
     stmt = select(Book)
 
     if author is not None:
@@ -20,11 +26,12 @@ def list_all(db: Session, author: str | None = None, year: int | None = None, ti
 
     return list(db.execute(stmt).scalars().all())
 
+
 # Create a new book (validates ISBN uniqueness first)
 def create_book(db: Session, data: BookCreate) -> Book:
     existing_book = db.execute(
         select(Book).where(Book.isbn == data.isbn)
-        ).scalar_one_or_none()
+    ).scalar_one_or_none()
 
     if existing_book:
         raise HTTPException(status_code=400, detail="ISBN already exists")
@@ -36,6 +43,7 @@ def create_book(db: Session, data: BookCreate) -> Book:
     db.refresh(book)
 
     return book
+
 
 # Update Book
 def update_book(db: Session, book: Book, data: BookCreate) -> Book:
@@ -49,7 +57,11 @@ def update_book(db: Session, book: Book, data: BookCreate) -> Book:
 
     return book
 
+
 # Delete book
-def delete_book(db: Session, book: Book, ) -> None:
+def delete_book(
+    db: Session,
+    book: Book,
+) -> None:
     db.delete(book)
     db.commit()

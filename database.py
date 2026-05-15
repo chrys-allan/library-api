@@ -19,11 +19,8 @@ engine = create_engine(
 # - `autoflush=False`: disables automatic flushes before queries. Reduces
 #   "magic" behavior and makes debugging easier.
 # - `bind=engine`: ties this factory to our database engine.
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 
 class Base(DeclarativeBase):
     pass
