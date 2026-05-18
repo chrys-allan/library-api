@@ -1,8 +1,10 @@
 # 📚 Library API
 
+![CI](https://github.com/chrys-allan/Roudmap-May/actions/workflows/ci.yml/badge.svg)
+
 A RESTful API for managing books and users, built with FastAPI and SQLAlchemy.
 
-![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green)
 ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-red)
 
@@ -54,15 +56,15 @@ pytest --cov=. -v
 ## 🚀 How to run
 
 ### Prerequisites
-- Python 3.10+
+- Python 3.13
 - pip
 
 ### Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/SEU_USER/library-api.git
-cd library-api
+git clone https://github.com/chrys-allan/Roudmap-May.git
+cd Roudmap-May/March/library-api
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -132,7 +134,7 @@ It is not committed to the repository (listed in `.gitignore`).
 Database migrations are managed with **Alembic**:
 
 ```bash
-# Initialize (already done)`
+# Initialize (already done)
 alembic init migrations
 
 # Create a new migration after model changes
