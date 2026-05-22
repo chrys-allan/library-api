@@ -25,9 +25,9 @@ It uses SQLite as the database with SQLAlchemy ORM for data persistence, and Ale
 Configuration is loaded from a `.env` file at the project root using
 `pydantic-settings`. Copy the example file and adjust values as needed:
 
-\`\`\`bash
+```bash
 cp .env.example .env
-\`\`\`
+```
 
 Required variables:
 
@@ -43,15 +43,15 @@ without exposing actual values.
 
 Run tests using pytest:
 
-\`\`\`bash
+```bash
 pytest -v
-\`\`\`
+```
 
 Run with coverage report:
 
-\`\`\`bash
+```bash
 pytest --cov=. -v
-\`\`\`
+```
 
 ## 🚀 How to run
 
