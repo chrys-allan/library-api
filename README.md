@@ -118,6 +118,8 @@ Then access http://localhost:8000/docs
 | POST | /users | Create a user |
 
 ## 🗂️ Project structure
+
+```
 library-api/
 ├── main.py              # FastAPI app entry point
 ├── config.py            # Application settings (pydantic-settings)
@@ -138,6 +140,7 @@ library-api/
 ├── migrations/          # Alembic migrations
 ├── requirements.txt
 └── .gitignore
+```
 
 ## 🗄️ Database
 
