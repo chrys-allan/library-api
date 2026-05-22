@@ -82,6 +82,23 @@ uvicorn main:app --reload
 - Swagger UI: http://127.0.0.1:8000/docs
 - ReDoc: http://127.0.0.1:8000/redoc
 
+
+### With Docker
+
+Build the image:
+
+```bash
+docker build -t library-api .
+```
+
+Run the container:
+
+```bash
+docker run -p 8000:8000 -e DATABASE_URL=sqlite:///./library-api.db library-api
+```
+
+Then access http://localhost:8000/docs
+
 ## 📌 Available routes
 
 ### Books
