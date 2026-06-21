@@ -53,6 +53,25 @@ Run with coverage report:
 pytest --cov=. -v
 ```
 
+## 📮 API testing with Postman
+
+A Postman collection is available in the `postman/` folder for manual API testing.
+
+### Import
+
+1. Open Postman
+2. Click **Import** and select both files:
+   - `postman/library-api.postman_collection.json`
+   - `postman/library-api.postman_environment.json`
+3. Select the `Library API Local` environment in the top-right dropdown
+4. Start the API locally (via `uvicorn` or `docker-compose up`)
+5. Send requests from the collection
+
+### Endpoints covered
+
+- List, get, create, update and delete books
+- Create users
+
 ## 🚀 How to run
 
 ### Prerequisites
