@@ -1,6 +1,6 @@
 # 📚 Library API
 
-![CI](https://github.com/chrys-allan/Roudmap-May/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/chrys-allan/Roadmap-May/actions/workflows/ci.yml/badge.svg)
 
 A RESTful API for managing books and users, built with FastAPI and SQLAlchemy.
 
