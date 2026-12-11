@@ -1,6 +1,6 @@
 # 📚 Library API
 
-![CI](https://github.com/chrys-allan/Roadmap-May/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/chrys-allan/library-api/actions/workflows/ci.yml/badge.svg)
 
 A RESTful API for managing books and users, built with FastAPI and SQLAlchemy.
 
@@ -82,8 +82,8 @@ A Postman collection is available in the `postman/` folder for manual API testin
 
 ```bash
 # Clone the repository
-git clone https://github.com/chrys-allan/Roudmap-May.git
-cd Roudmap-May/March/library-api
+git clone https://github.com/chrys-allan/library-api.git
+cd library-api
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -140,25 +140,23 @@ Then access http://localhost:8000/docs
 
 ```
 library-api/
-├── main.py              # FastAPI app entry point
-├── config.py            # Application settings (pydantic-settings)
-├── database.py          # Database engine and session factory
-├── dependencies.py      # FastAPI dependencies (get_db, DbDep, BookDep)
-├── models/
-│   ├── books.py         # SQLAlchemy Book model
-│   └── users.py         # SQLAlchemy User model
-├── schemas/
-│   ├── books.py         # Pydantic schemas for books
-│   └── users.py         # Pydantic schemas for users
-├── routers/
-│   ├── books.py         # Book routes
-│   └── users.py         # User routes
-├── services/
-│   ├── book_service.py  # Book business logic
-│   └── user_service.py  # User business logic
-├── migrations/          # Alembic migrations
+├── .github/workflows/ci.yml  # CI: ruff + pytest on every push and PR
+├── main.py                   # FastAPI app entry point
+├── config.py                 # Application settings (pydantic-settings)
+├── database.py               # Database engine and session factory
+├── dependencies.py           # FastAPI dependencies (get_db, DbDep, BookDep)
+├── models/                   # SQLAlchemy models (Book, User)
+├── schemas/                  # Pydantic schemas
+├── routers/                  # Book and user routes
+├── services/                 # Business logic
+├── migrations/               # Alembic migrations
+├── tests/                    # pytest suite
+├── postman/                  # Postman collection and environment
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml            # Tool configuration
 ├── requirements.txt
-└── .gitignore
+└── .env.example
 ```
 
 ## 🗄️ Database
@@ -191,6 +189,10 @@ alembic upgrade head
 - **Alembic** — Database migrations
 - **SQLite** — Database
 - **Uvicorn** — ASGI server
+- **pytest** — Testing
+- **Ruff** — Linting
+- **Docker** — Containerization
+- **GitHub Actions** — Continuous integration
 
 ## 📝 License
 
